@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UZEK USDC WALLET</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #000000, #1a1a1a, #2d2d2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: #242629;
+            border-radius: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: #242629;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 150, 255, 0.5);
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: rgba(255, 0, 0, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 0, 0, 0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            background: #242629;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: rgba(0, 150, 255, 0.2);
+            border-bottom: 3px solid #0096ff;
+        }
+        
+        .tab:hover {
+            background: rgba(0, 150, 255, 0.1);
+        }
+        
+        .form-container {
+            padding: 30px;
+            background: #17181A;
+        }
+        
+        .form {
+            display: none;
+        }
+        
+        .form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-group input:focus {
+            box-shadow: 0 0 0 3px rgba(0, 150, 255, 0.3);
+            border-color: #0096ff;
+        }
+        
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        
+        .forgot-password a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        
+        .forgot-password a:hover {
+            color: #0096ff;
+            text-decoration: underline;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #0096ff, #0047ff);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 150, 255, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 150, 255, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: white;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .divider span {
+            padding: 0 15px;
+            font-size: 0.9rem;
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            color: #0096ff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 150, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .social-icon a {
+            color: inherit;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            background: #17181A;
+        }
+        
+        .footer a {
+            color: #0096ff;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* New Wallet Styles based on the image */
+        .wallet-container {
+            display: none;
+            padding: 20px;
+            background: #17181A;
+        }
+        
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .menu-container {
+            position: relative;
+        }
+
+        .menu-icon {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #A9A9A9;
+            transition: color 0.3s ease;
+        }
+
+        .menu-icon:hover {
+            color: white;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 30px;
+            left: 0;
+            background: #242629;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 10;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-menu a:hover {
+            background: #3A3A3A;
+        }
+        
+        .total-balance-card {
+            background: #242629;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .balance-title {
+            font-size: 0.9rem;
+            color: #A9A9A9;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: white;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .balance-info {
+            font-size: 0.9rem;
+            color: #A9A9A9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+        
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .action-btn-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: #3A3A3A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn-icon:hover {
+            background: #505050;
+        }
+        
+        .assets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .asset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #242629;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .asset-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .asset-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .asset-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .asset-details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .asset-details p {
+            font-size: 0.9rem;
+            color: #A9A9A9;
+        }
+        
+        .asset-value {
+            text-align: right;
+        }
+        
+        .asset-value .amount {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .asset-value .usd-value {
+            font-size: 0.9rem;
+            color: #A9A9A9;
+        }
+        
+        .price-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-left: 20px;
+        }
+
+        .price-details .price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .price-details .price-change {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #12E661;
+        }
+
+        /* Trading Volume Section */
+        .trading-volume-card {
+            background: #242629;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .trading-volume-card .volume-title {
+            font-size: 1rem;
+            color: #A9A9A9;
+            margin-bottom: 5px;
+        }
+
+        .trading-volume-card .volume-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #12E661;
+            margin-bottom: 15px;
+        }
+
+        .trading-volume-card .bonus-info {
+            font-size: 0.9rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .trading-volume-card .claim-btn {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s ease;
+        }
+
+        .trading-volume-card .claim-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .deposit-container, .withdraw-container, .info-container {
+            background: #242629;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+
+        .popup-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: white;
+        }
+        
+        .deposit-form, .withdraw-form, .info-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-with-label {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .input-with-label input {
+            padding: 12px;
+            border-radius: 10px;
+            background: #3A3A3A;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .input-with-label input[readonly] {
+            cursor: default;
+        }
+        
+        .input-with-label label {
+            font-size: 0.9rem;
+            color: #A9A9A9;
+        }
+
+        .wallet-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #3A3A3A;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .wallet-display p {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: white;
+            font-family: monospace;
+        }
+
+        .wallet-display button {
+            background: none;
+            border: none;
+            color: #0096ff;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 10px;
+        }
+        
+        /* New Swap Interface Design */
+        .swap-container {
+            background: #242629;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            max-height: 500px;
+        }
+
+        .swap-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: auto;
+        }
+        
+        .swap-field-container {
+            position: relative;
+            background: #17181A;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .swap-field-container .coin-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #242629;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .swap-field-container .coin-selector:hover {
+            background: #3A3A3A;
+        }
+
+        .swap-field-container .coin-selector img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .swap-field-container .coin-selector span {
+            font-weight: bold;
+        }
+
+        .swap-field-container .amount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .swap-field-container input {
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        .swap-toggle {
+            text-align: center;
+            margin: 10px 0;
+            z-index: 1;
+        }
+        
+        .swap-toggle .fa-exchange-alt {
+            font-size: 1.5rem;
+            color: #64748B;
+            padding: 10px;
+            border-radius: 50%;
+            background: #242629;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .swap-toggle .fa-exchange-alt:hover {
+            transform: rotate(180deg);
+        }
+
+        .swap-actions {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .swap-actions .fee-notice {
+            margin-bottom: 10px;
+        }
+
+        .swap-btn, .deposit-btn, .withdraw-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .swap-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 150, 255, 0.3);
+        }
+
+        .fee-notice {
+            font-size: 0.8rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+            display: none;
+        }
+
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+        .modal-content {
+            background: #242629;
+            padding: 25px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            color: #A9A9A9;
+            cursor: pointer;
+        }
+
+        .account-status {
+            text-align: center;
+            padding: 10px;
+            background: #3A3A3A;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #A9A9A9;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .account-status.unverified {
+            color: #ff9800;
+        }
+
+        .account-status.unverified:hover {
+            background: #505050;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Swapping...</div>
+    </div>
+    
+    <div class="modal-overlay" id="deposit-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="popup-title">Deposit USDC (Optimism Network)</div>
+            <div class="deposit-form">
+                <p style="color: red; font-size: 0.8rem; text-align: center; margin-bottom: 10px;">Only deposit on Optimism Network. Other networks are not supported.</p>
+                <div class="wallet-display">
+                    <p id="deposit-wallet-address">0x6c0a6F5a8113e8CB0431ffa7D5fEdB01D1496440</p>
+                    <button id="copy-address"><i class="far fa-copy"></i></button>
+                </div>
+                <div class="input-with-label">
+                    <label for="deposit-amount">Amount in USDC</label>
+                    <input type="number" id="deposit-amount" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <button class="deposit-btn" id="confirm-deposit">Confirm Deposit</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="withdraw-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="popup-title">Withdraw USDC (Optimism Network)</div>
+            <div class="withdraw-form">
+                <div class="input-with-label">
+                    <label for="withdraw-amount">Amount in USDC</label>
+                    <input type="number" id="withdraw-amount" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <div class="input-with-label">
+                    <label for="withdraw-address">Your Wallet Address</label>
+                    <input type="text" id="withdraw-address" placeholder="e.g., 0xAbcDeF1234567890">
+                </div>
+                <button class="withdraw-btn" id="confirm-withdraw">Request Withdraw</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="info-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="popup-title">Account Information</div>
+            <div class="info-content">
+                <div class="input-with-label">
+                    <label for="info-email">Email Address</label>
+                    <input type="text" id="info-email" readonly>
+                </div>
+                <div class="input-with-label">
+                    <label for="info-password">Password</label>
+                    <input type="password" id="info-password" value="********" readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="auth-section">
+            <div class="header">
+                <h1>Ultra Secure E-Wallet Kit</h1>
+                <p>Start your Swap experience by joining our airdrop. Get a bonus of up to 285 UZEK coins by increasing your deposit and trading volume. ।</p>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="showForm('signin')">Sign In</div>
+                <div class="tab" onclick="showForm('signup')">Sign Up</div>
+            </div>
+            
+            <div class="form-container">
+                <form class="form active" id="signin-form">
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="forgot-password">
+                        <a href="#" id="forgot-password">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn">Sign In</button>
+                    
+                    <div class="divider">
+                        <span>Or continue with</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        </div>
+                    </div>
+                </form>
+                
+                <form class="form" id="signup-form">
+                    <div class="input-group">
+                        <label for="fullname">Full Name</label>
+                        <input type="text" id="fullname" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="new-email">Email Address</label>
+                        <input type="email" id="new-email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="new-password">Password</label>
+                        <input type="password" id="new-password" placeholder="Create a strong password" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Create Account</button>
+                    
+                    <div class="divider">
+                        <span>Or continue with</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-telegram-plane"></i></a>
+                        </div>
+                        <div class="social-icon">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="footer">
+                <p>By using UZEK USDC Wallet, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+                <p>© 2023 UZEK Technologies. All rights reserved.</p>
+            </div>
+        </div>
+        
+        <div class="wallet-container" id="wallet-section">
+            <div class="wallet-header">
+                <div class="menu-container">
+                    <i class="fas fa-ellipsis-v menu-icon" id="menu-icon"></i>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <a href="#" id="verify-email-btn">Verify Email</a>
+                        <a href="#" id="account-info-btn">Account Information</a>
+                        <a href="#" id="logout-btn">Log Out</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="account-status" id="account-status"></div>
+
+            <div class="total-balance-card">
+                <div class="balance-title">Total Balance (USD)</div>
+                <div class="balance-amount" id="total-balance">$0.00</div>
+                <div class="balance-info">All balances shown in USD. (Live prices)</div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="action-item" id="receive-btn">
+                    <div class="action-btn-icon"><i class="fas fa-plus"></i></div>
+                    Receive
+                </a>
+                <a href="#" class="action-item" id="swap-btn">
+                    <div class="action-btn-icon"><i class="fas fa-exchange-alt"></i></div>
+                    Swap
+                </a>
+                <a href="#" class="action-item" id="transfer-btn">
+                    <div class="action-btn-icon"><i class="fas fa-arrow-right"></i></div>
+                    Transfer
+                </a>
+            </div>
+            
+            <div class="trading-volume-card" id="trading-volume-card">
+                <div class="volume-title">Total Trading Volume</div>
+                <div class="volume-amount" id="trading-volume-amount">$0.00</div>
+                <div class="bonus-info" id="bonus-info"></div>
+            </div>
+
+            <div class="assets-list">
+                <div class="asset-item">
+                    <div class="asset-info">
+                        <div class="asset-icon">
+                            <img src="https://i.ibb.co/MxjqsxtB/usdc-logo.png" alt="USDC Logo">
+                        </div>
+                        <div class="asset-details">
+                            <h3>USDC</h3>
+                            <p id="usdc-balance">0.00 USDC</p>
+                            <p id="usdc-usd-value" class="usd-value">$0.00 USD</p>
+                        </div>
+                    </div>
+                    <div class="price-details">
+                        <div class="price" id="usdc-live-price">$0.00</div>
+                        <div class="price-change" id="usdc-change-pct">+0.00 %</div>
+                    </div>
+                </div>
+                
+                <div class="asset-item">
+                    <div class="asset-info">
+                        <div class="asset-icon">
+                            <img src="https://i.ibb.co/QvhqcKFv/uzek-logo.png" alt="UZEK Logo">
+                        </div>
+                        <div class="asset-details">
+                            <h3>UZEK</h3>
+                            <p id="uzek-balance">0.00 UZEK</p>
+                            <p id="uzek-usd-value" class="usd-value">$0.00 USD</p>
+                        </div>
+                    </div>
+                    <div class="price-details">
+                        <div class="price" id="uzek-live-price">$0.00</div>
+                        <div class="price-change" id="uzek-change-pct">+0.00 %</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="swap-container" id="swap-container">
+                <div class="popup-title">Swap Tokens</div>
+                <div class="swap-content">
+                    <div class="swap-field-container">
+                        <div class="amount-row">
+                            <input type="number" id="swap-amount" placeholder="0.00" min="0" step="0.01">
+                            <div class="coin-selector" id="from-coin-selector">
+                                <img id="from-coin-logo" src="https://i.ibb.co/MxjqsxtB/usdc-logo.png" alt="USDC Logo">
+                                <span id="from-coin-symbol">USDC</span>
+                            </div>
+                        </div>
+                        <small style="color: #A9A9A9; font-size: 0.8rem;">Balance: <span id="from-balance-text">0.00 USDC</span></small>
+                    </div>
+
+                    <div class="swap-toggle">
+                        <i class="fas fa-exchange-alt" id="toggle-swap"></i>
+                    </div>
+
+                    <div class="swap-field-container">
+                        <div class="amount-row">
+                            <input type="number" id="swap-result" placeholder="0.00" readonly>
+                            <div class="coin-selector" id="to-coin-selector">
+                                <img id="to-coin-logo" src="https://i.ibb.co/QvhqcKFv/uzek-logo.png" alt="UZEK Logo">
+                                <span id="to-coin-symbol">UZEK</span>
+                            </div>
+                        </div>
+                        <small style="color: #A9A9A9; font-size: 0.8rem;">Balance: <span id="to-balance-text">0.00 UZEK</span></small>
+                    </div>
+                </div>
+                
+                <div class="swap-actions">
+                    <div class="fee-notice" id="fee-notice">
+                        Network fee: $0.00
+                    </div>
+                    <button class="swap-btn" id="execute-swap">Confirm Swap</button>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p>Secure. Fast. Reliable.</p>
+                <p>© 2023 UZEK Technologies. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDPQoTJ35Num45T_OFbnLdKFN40BntI1z8",
+            authDomain: "uzek-wallet.firebaseapp.com",
+            projectId: "uzek-wallet",
+            storageBucket: "uzek-wallet.firebasestorage.app",
+            messagingSenderId: "345636049088",
+            appId: "1:345636049088:web:e4d0566529ffbc7b70dd25"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        const authSection = document.getElementById('auth-section');
+        const walletSection = document.getElementById('wallet-section');
+        const signinForm = document.getElementById('signin-form');
+        const signupForm = document.getElementById('signup-form');
+        const notification = document.getElementById('notification');
+        const swapContainer = document.getElementById('swap-container');
+        const swapAmount = document.getElementById('swap-amount');
+        const swapResult = document.getElementById('swap-result');
+        const feeNotice = document.getElementById('fee-notice');
+        const executeSwap = document.getElementById('execute-swap');
+        
+        const menuIcon = document.getElementById('menu-icon');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        const verifyEmailBtn = document.getElementById('verify-email-btn');
+        const accountInfoBtn = document.getElementById('account-info-btn');
+        const mainLogoutBtn = document.getElementById('logout-btn');
+        const depositModal = document.getElementById('deposit-modal');
+        const withdrawModal = document.getElementById('withdraw-modal');
+        const infoModal = document.getElementById('info-modal');
+        const closeModals = document.querySelectorAll('.close-modal');
+        const depositWalletAddress = document.getElementById('deposit-wallet-address');
+        const copyAddressBtn = document.getElementById('copy-address');
+        const confirmDepositBtn = document.getElementById('confirm-deposit');
+        const depositAmountInput = document.getElementById('deposit-amount');
+        const withdrawAmountInput = document.getElementById('withdraw-amount');
+        const withdrawAddressInput = document.getElementById('withdraw-address');
+        const confirmWithdrawBtn = document.getElementById('confirm-withdraw');
+        const accountStatus = document.getElementById('account-status');
+        const totalTradingVolume = document.getElementById('trading-volume-amount');
+        const bonusInfo = document.getElementById('bonus-info');
+        const tradingVolumeCard = document.getElementById('trading-volume-card');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        // Swap UI elements
+        const fromCoinSelector = document.getElementById('from-coin-selector');
+        const fromCoinLogo = document.getElementById('from-coin-logo');
+        const fromCoinSymbol = document.getElementById('from-coin-symbol');
+        const fromBalanceText = document.getElementById('from-balance-text');
+        const toCoinSelector = document.getElementById('to-coin-selector');
+        const toCoinLogo = document.getElementById('to-coin-logo');
+        const toCoinSymbol = document.getElementById('to-coin-symbol');
+        const toBalanceText = document.getElementById('to-balance-text');
+        const toggleSwapBtn = document.getElementById('toggle-swap');
+
+        let userData = {
+            USDC: 0,
+            UZEK: 0,
+            lockedUZEK: 0,
+            tradingVolume: 0,
+            bonusesClaimed: {
+                tier1: false, // $500 -> 10 UZEK
+                tier2: false, // $1,000 -> 25 UZEK
+                tier3: false  // $100,000 -> 250 UZEK
+            }
+        };
+
+        const bonusTiers = [
+            { volume: 500, amount: 10, key: 'tier1', message: 'You have claimed 10 UZEK bonus!' },
+            { volume: 1000, amount: 25, key: 'tier2', message: 'You have claimed 25 UZEK bonus!' },
+            { volume: 100000, amount: 250, key: 'tier3', message: 'You have claimed 250 UZEK bonus!' }
+        ];
+        
+        let uzekPrice = 0.0;
+        let currentPrices = {
+            USDC: 1.0,
+            UZEK: uzekPrice
+        };
+        let priceChanges = {
+            USDC: 0,
+            UZEK: 0.00
+        };
+
+        const depositAddresses = [
+            '0x6c0a6F5a8113e8CB0431ffa7D5fEdB01D1496440',
+            '0x1A2B3c4D5e6F7g8H9i0J1k2L3m4N5o6P7q8R9s0T',
+            '0x9c8D7e6F5b4A3c2D1e0F9g8H7i6J5k4L3m2N1o0P',
+            '0x7A6B5C4D3E2F1A9B8C7D6E5F4A3B2C1D0E9F8A7B',
+            '0x5E4D3C2B1A0F9E8D7C6B5A4F3E2D1C0B9A8F7E6D',
+            '0x8A7B6C5D4E3F2A1B0C9D8E7F6A5B4C3D2E1F0A9B'
+        ];
+        
+        function showNotification(message, isSuccess = true) {
+            notification.textContent = message;
+            notification.style.background = isSuccess 
+                ? 'rgba(40, 167, 69, 0.9)' 
+                : 'rgba(220, 53, 69, 0.9)';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showForm(formType) {
+            document.querySelectorAll('.form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            if (formType === 'signin') {
+                document.getElementById('signin-form').classList.add('active');
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else {
+                document.getElementById('signup-form').classList.add('active');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            }
+        }
+        
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                authSection.style.display = 'none';
+                walletSection.style.display = 'block';
+                loadUserData(user.uid);
+                
+                fetchPrices();
+                setInterval(fetchPrices, 30000);
+            } else {
+                authSection.style.display = 'block';
+                walletSection.style.display = 'none';
+            }
+        });
+        
+        async function fetchPrices() {
+            try {
+                const response = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=TRXUSDC');
+                const data = await response.json();
+                const newTrxPrice = parseFloat(data.price);
+                
+                const priceLimit = { min: 0.70, max: 1.00 };
+                uzekPrice = Math.max(priceLimit.min, Math.min(priceLimit.max, newTrxPrice));
+
+                priceChanges.UZEK = (uzekPrice - currentPrices.UZEK);
+                currentPrices.UZEK = uzekPrice;
+                
+                updateUI();
+            } catch (error) {
+                console.error('Error fetching price from Binance API:', error);
+                const priceChangeRange = { min: 0.001, max: 0.03 };
+                const priceLimit = { min: 0.70, max: 1.00 };
+                const randomChange = (Math.random() * (priceChangeRange.max - priceChangeRange.min) + priceChangeRange.min);
+                const sign = Math.random() < 0.5 ? -1 : 1;
+                const priceChange = sign * randomChange;
+                const newUzekPrice = parseFloat(uzekPrice) + priceChange;
+
+                uzekPrice = Math.max(priceLimit.min, Math.min(priceLimit.max, newUzekPrice));
+                
+                priceChanges.UZEK = (uzekPrice - currentPrices.UZEK);
+                currentPrices.UZEK = uzekPrice;
+                updateUI();
+            }
+        }
+        
+        function updateUI() {
+            const totalUSD = (userData.USDC * currentPrices.USDC) + (userData.UZEK * currentPrices.UZEK) + (userData.lockedUZEK * currentPrices.UZEK);
+            document.getElementById('total-balance').textContent = 
+                `$${totalUSD.toFixed(2)}`;
+            
+            document.getElementById('usdc-balance').textContent = 
+                `${userData.USDC.toFixed(2)} USDC`;
+            document.getElementById('usdc-usd-value').textContent = 
+                `$${(userData.USDC * currentPrices.USDC).toFixed(2)} USD`;
+            document.getElementById('usdc-live-price').textContent = `$${currentPrices.USDC.toFixed(4)}`;
+            document.getElementById('usdc-change-pct').textContent = `+0.00 %`;
+            
+            const totalUzek = userData.UZEK + userData.lockedUZEK;
+            document.getElementById('uzek-balance').textContent = 
+                `${totalUzek.toFixed(2)} UZEK`;
+            document.getElementById('uzek-usd-value').textContent = 
+                `$${(totalUzek * currentPrices.UZEK).toFixed(2)} USD`;
+            document.getElementById('uzek-live-price').textContent = `$${currentPrices.UZEK.toFixed(4)}`;
+            
+            const priceChangePct = (priceChanges.UZEK / currentPrices.UZEK * 100).toFixed(2);
+            document.getElementById('uzek-change-pct').textContent = `${priceChangePct > 0 ? '+' : ''}${priceChangePct} %`;
+            document.getElementById('uzek-change-pct').style.color = priceChangePct >= 0 ? '#12E661' : '#F6465D';
+
+            totalTradingVolume.textContent = `$${userData.tradingVolume.toFixed(2)}`;
+
+            const allBonusesClaimed = bonusTiers.every(tier => userData.bonusesClaimed[tier.key]);
+            if (allBonusesClaimed) {
+                tradingVolumeCard.style.display = 'none';
+            } else {
+                tradingVolumeCard.style.display = 'block';
+                const currentBonusTier = bonusTiers.find(tier => !userData.bonusesClaimed[tier.key]);
+                if (currentBonusTier) {
+                    if (userData.tradingVolume >= currentBonusTier.volume) {
+                        bonusInfo.textContent = `Bonus ready to claim! You earned ${currentBonusTier.amount} UZEK.`;
+                    } else {
+                        bonusInfo.textContent = `Trade $${currentBonusTier.volume.toFixed(2)} to get a ${currentBonusTier.amount} UZEK bonus.`;
+                    }
+                }
+            }
+
+            const user = auth.currentUser;
+            if (user) {
+                if (user.emailVerified) {
+                    accountStatus.style.display = 'none';
+                    verifyEmailBtn.textContent = 'Verify Email ✅';
+                } else {
+                    accountStatus.style.display = 'block';
+                    accountStatus.textContent = "Account Not Verified. Please click to verify.";
+                    accountStatus.classList.add('unverified');
+                    verifyEmailBtn.textContent = 'Verify Email';
+                }
+            }
+
+            updateSwapUI();
+        }
+        
+        function updateSwapUI() {
+            const fromSymbol = fromCoinSymbol.textContent;
+            const toSymbol = toCoinSymbol.textContent;
+            
+            fromBalanceText.textContent = `${userData[fromSymbol].toFixed(2)} ${fromSymbol}`;
+            toBalanceText.textContent = `${(userData[toSymbol] + (toSymbol === 'UZEK' ? userData.lockedUZEK : 0)).toFixed(2)} ${toSymbol}`;
+
+            calculateSwap();
+        }
+        
+        function calculateSwap() {
+            const amount = parseFloat(swapAmount.value) || 0;
+            const from = fromCoinSymbol.textContent;
+            const to = toCoinSymbol.textContent;
+            
+            if (amount <= 0) {
+                swapResult.value = "0.0";
+                feeNotice.textContent = "Network fee: $0.00";
+                return;
+            }
+            
+            const networkFee = (Math.random() * 0.07 + 0.01).toFixed(2);
+            
+            let result = 0;
+            if (from === "USDC" && to === "UZEK") {
+                result = (amount * currentPrices.USDC) / currentPrices.UZEK;
+            } else if (from === "UZEK" && to === "USDC") {
+                result = (amount * currentPrices.UZEK) / currentPrices.USDC;
+            }
+            
+            result = result * (1 - (parseFloat(networkFee) / 100));
+            
+            swapResult.value = result.toFixed(6);
+            feeNotice.textContent = `Network fee: $${networkFee}`;
+        }
+        
+        async function executeSwapFunction() {
+            const amount = parseFloat(swapAmount.value);
+            const from = fromCoinSymbol.textContent;
+            const to = toCoinSymbol.textContent;
+            
+            if (amount <= 0) {
+                showNotification("Please enter a valid amount", false);
+                return;
+            }
+            
+            if (from === "USDC" && amount > userData.USDC) {
+                showNotification("Insufficient USDC balance", false);
+                return;
+            }
+            
+            if (from === "UZEK" && amount > userData.UZEK) {
+                showNotification("Insufficient UZEK balance", false);
+                return;
+            }
+            
+            // Show loading overlay
+            loadingOverlay.style.display = 'flex';
+            
+            // Simulate a random loading time
+            const loadingTime = Math.random() * 2500 + 1500;
+            
+            setTimeout(async () => {
+                try {
+                    const user = auth.currentUser;
+                    if (!user) throw new Error("User not authenticated");
+                    
+                    let result = 0;
+                    if (from === "USDC" && to === "UZEK") {
+                        result = (amount * currentPrices.USDC) / currentPrices.UZEK;
+                        userData.USDC -= amount;
+                        userData.UZEK += result;
+                    } else if (from === "UZEK" && to === "USDC") {
+                        result = (amount * currentPrices.UZEK) / currentPrices.USDC;
+                        userData.UZEK -= amount;
+                        userData.USDC += result;
+                    }
+                    
+                    const tradeValue = from === "USDC" ? amount * currentPrices.USDC : amount * currentPrices.UZEK;
+                    userData.tradingVolume += tradeValue;
+                    
+                    const currentBonusTier = bonusTiers.find(tier => !userData.bonusesClaimed[tier.key]);
+                    if (currentBonusTier && userData.tradingVolume >= currentBonusTier.volume) {
+                        userData.lockedUZEK += currentBonusTier.amount;
+                        userData.bonusesClaimed[currentBonusTier.key] = true;
+                        showNotification(`Automatically claimed ${currentBonusTier.amount} UZEK bonus!`);
+                    }
+    
+                    await db.collection('users').doc(user.uid).update({
+                        USDC: userData.USDC,
+                        UZEK: userData.UZEK,
+                        lockedUZEK: userData.lockedUZEK,
+                        tradingVolume: userData.tradingVolume,
+                        bonusesClaimed: userData.bonusesClaimed
+                    });
+                    
+                    hideModal(swapContainer);
+                    updateUI();
+                    swapAmount.value = "";
+                    swapResult.value = "0.0";
+                    
+                    showNotification(`Swap successful! ${amount} ${from} converted to ${result.toFixed(6)} ${to}`);
+                } catch (error) {
+                    showNotification("Error executing swap: " + error.message, false);
+                } finally {
+                    loadingOverlay.style.display = 'none';
+                }
+            }, loadingTime);
+        }
+        
+        function loadUserData(userId) {
+            db.collection('users').doc(userId).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        userData.USDC = data.USDC || 0;
+                        userData.UZEK = data.UZEK || 0;
+                        userData.lockedUZEK = data.lockedUZEK || 0;
+                        userData.tradingVolume = data.tradingVolume || 0;
+                        userData.bonusesClaimed = data.bonusesClaimed || userData.bonusesClaimed;
+                        updateUI();
+                    } else {
+                        db.collection('users').doc(userId).set({
+                            name: auth.currentUser.displayName || "User",
+                            email: auth.currentUser.email,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            USDC: 100, // Starting balance
+                            UZEK: 50,  // Starting balance
+                            lockedUZEK: 0,
+                            tradingVolume: 0,
+                            bonusesClaimed: userData.bonusesClaimed
+                        }).then(() => {
+                            userData.USDC = 100;
+                            userData.UZEK = 50;
+                            updateUI();
+                        }).catch((error) => {
+                            showNotification("Error creating user document: " + error.message, false);
+                        });
+                    }
+                })
+                .catch((error) => {
+                    console.log('Error getting document:', error);
+                    showNotification("Error loading user data: " + error.message, false);
+                });
+        }
+        
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('new-email').value;
+            const password = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const fullName = document.getElementById('fullname').value;
+            
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', false);
+                return;
+            }
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    return user.updateProfile({
+                        displayName: fullName
+                    }).then(() => {
+                        return db.collection('users').doc(user.uid).set({
+                            name: fullName,
+                            email: email,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            USDC: 100,
+                            UZEK: 50,
+                            lockedUZEK: 0,
+                            tradingVolume: 0,
+                            bonusesClaimed: userData.bonusesClaimed
+                        });
+                    });
+                })
+                .then(() => {
+                    showNotification('Account created successfully!');
+                    signupForm.reset();
+                })
+                .catch((error) => {
+                    showNotification('Error: ' + error.message, false);
+                });
+        });
+        
+        signinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    signinForm.reset();
+                })
+                .catch((error) => {
+                    showNotification('Error: ' + error.message, false);
+                });
+        });
+        
+        // Modal functions
+        function showModal(modal) {
+            modal.style.display = 'flex';
+        }
+
+        function hideModal(modal) {
+            modal.style.display = 'none';
+        }
+
+        closeModals.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                hideModal(e.target.closest('.modal-overlay'));
+                if (e.target.closest('.info-container')) hideModal(infoModal);
+            });
+        });
+
+        // Dashboard button click events
+        document.getElementById('receive-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            const randomIndex = Math.floor(Math.random() * depositAddresses.length);
+            depositWalletAddress.textContent = depositAddresses[randomIndex];
+            showModal(depositModal);
+        });
+        
+        document.getElementById('swap-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            swapAmount.value = "";
+            swapResult.value = "";
+            updateSwapUI();
+            showModal(swapContainer);
+        });
+
+        document.getElementById('transfer-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showModal(withdrawModal);
+        });
+
+        // Deposit/Withdraw logic
+        copyAddressBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(depositWalletAddress.textContent)
+                .then(() => {
+                    showNotification('Address copied to clipboard!');
+                })
+                .catch(err => {
+                    showNotification('Failed to copy address', false);
+                });
+        });
+        
+        confirmDepositBtn.addEventListener('click', () => {
+            const amount = parseFloat(depositAmountInput.value);
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid amount', false);
+                return;
+            }
+            hideModal(depositModal);
+            showNotification(`Your deposit of ${amount.toFixed(2)} USDC is under review.`);
+        });
+
+        confirmWithdrawBtn.addEventListener('click', async () => {
+            const amount = parseFloat(withdrawAmountInput.value);
+            const address = withdrawAddressInput.value;
+            const user = auth.currentUser;
+            
+            if (!user) {
+                showNotification('Please sign in to withdraw.', false);
+                return;
+            }
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid amount', false);
+                return;
+            }
+            if (!address) {
+                showNotification('Please enter a valid wallet address', false);
+                return;
+            }
+            if (amount > userData.USDC) {
+                showNotification('Insufficient USDC balance for withdrawal.', false);
+                return;
+            }
+            
+            userData.USDC -= amount;
+            try {
+                await db.collection('users').doc(user.uid).update({ USDC: userData.USDC });
+                hideModal(withdrawModal);
+                showNotification(`Withdrawal request for ${amount.toFixed(2)} USDC to ${address} submitted.`);
+                updateUI();
+            } catch (error) {
+                showNotification('Error processing withdrawal: ' + error.message, false);
+            }
+        });
+
+        // Menu logic
+        menuIcon.addEventListener('click', () => {
+            dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (!menuIcon.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.style.display = 'none';
+            }
+        });
+
+        // Dropdown menu buttons
+        verifyEmailBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (user && !user.emailVerified) {
+                user.sendEmailVerification()
+                    .then(() => {
+                        showNotification('Verification email sent! Check your inbox.');
+                        dropdownMenu.style.display = 'none';
+                    })
+                    .catch(error => {
+                        showNotification('Error sending verification email: ' + error.message, false);
+                    });
+            } else if (user && user.emailVerified) {
+                showNotification('Your email is already verified.');
+            } else {
+                showNotification('Please sign in to verify your email.', false);
+            }
+        });
+
+        accountInfoBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (user) {
+                infoEmail.value = user.email;
+                showModal(infoModal);
+            } else {
+                showNotification('Please sign in to see account information.', false);
+            }
+        });
+
+        mainLogoutBtn.addEventListener('click', () => {
+            auth.signOut()
+                .then(() => {
+                    showNotification('Signed out successfully');
+                })
+                .catch((error) => {
+                    showNotification('Error: ' + error.message, false);
+                });
+        });
+
+        accountStatus.addEventListener('click', () => {
+            const user = auth.currentUser;
+            if (user && !user.emailVerified) {
+                user.sendEmailVerification()
+                    .then(() => {
+                        showNotification('Verification email sent! Check your inbox.');
+                    })
+                    .catch(error => {
+                        showNotification('Error sending verification email: ' + error.message, false);
+                    });
+            }
+        });
+
+        // Swap Logic for new UI
+        swapAmount.addEventListener('input', calculateSwap);
+
+        fromCoinSelector.addEventListener('click', () => {
+            const currentFrom = fromCoinSymbol.textContent;
+            const currentTo = toCoinSymbol.textContent;
+            if (currentFrom === 'USDC' && currentTo === 'UZEK') {
+                fromCoinSymbol.textContent = 'UZEK';
+                fromCoinLogo.src = 'https://i.ibb.co/QvhqcKFv/uzek-logo.png';
+                toCoinSymbol.textContent = 'USDC';
+                toCoinLogo.src = 'https://i.ibb.co/MxjqsxtB/usdc-logo.png';
+            } else {
+                fromCoinSymbol.textContent = 'USDC';
+                fromCoinLogo.src = 'https://i.ibb.co/MxjqsxtB/usdc-logo.png';
+                toCoinSymbol.textContent = 'UZEK';
+                toCoinLogo.src = 'https://i.ibb.co/QvhqcKFv/uzek-logo.png';
+            }
+            updateSwapUI();
+        });
+
+        toCoinSelector.addEventListener('click', () => {
+            const currentFrom = fromCoinSymbol.textContent;
+            const currentTo = toCoinSymbol.textContent;
+            if (currentFrom === 'USDC' && currentTo === 'UZEK') {
+                fromCoinSymbol.textContent = 'UZEK';
+                fromCoinLogo.src = 'https://i.ibb.co/QvhqcKFv/uzek-logo.png';
+                toCoinSymbol.textContent = 'USDC';
+                toCoinLogo.src = 'https://i.ibb.co/MxjqsxtB/usdc-logo.png';
+            } else {
+                fromCoinSymbol.textContent = 'USDC';
+                fromCoinLogo.src = 'https://i.ibb.co/MxjqsxtB/usdc-logo.png';
+                toCoinSymbol.textContent = 'UZEK';
+                toCoinLogo.src = 'https://i.ibb.co/QvhqcKFv/uzek-logo.png';
+            }
+            updateSwapUI();
+        });
+        
+        toggleSwapBtn.addEventListener('click', () => {
+            const fromSymbol = fromCoinSymbol.textContent;
+            const toSymbol = toCoinSymbol.textContent;
+
+            fromCoinSymbol.textContent = toSymbol;
+            fromCoinLogo.src = swapCoins[toSymbol].logo;
+
+            toCoinSymbol.textContent = fromSymbol;
+            toCoinLogo.src = swapCoins[fromSymbol].logo;
+
+            updateSwapUI();
+        });
+
+        const swapCoins = {
+            'USDC': { logo: 'https://i.ibb.co/MxjqsxtB/usdc-logo.png', name: 'USDC' },
+            'UZEK': { logo: 'https://i.ibb.co/QvhqcKFv/uzek-logo.png', name: 'UZEK' }
+        };
+        
+        // Initial hide
+        swapContainer.style.display = 'none';
+    </script>
+</body>
+</html>
